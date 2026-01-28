@@ -1,0 +1,7 @@
+{
+  "coverage_minimum": 80,
+  "pattern_unit": "**/*unit.spec.*",
+  "pattern_e2e": "**/*e2e.spec.*",
+  "reporters": ["text", "json"],
+  "ignore_paths": ["node_modules", "dist"]
+}

@@ -1,0 +1,55 @@
+name: Quality pipeline
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install
+        run: echo install
+
+  integration:
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - name: Restore cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/qa
+          key: qa-cache-${{ github.run_id }}
+      - name: Run integration
+        run: echo integration
+
+  e2e:
+    runs-on: ubuntu-24.04
+    needs: integration
+    steps:
+      - name: Run e2e
+        run: echo e2e
+
+  coverage:
+    runs-on: ubuntu-24.04
+    needs: e2e
+    steps:
+      - name: Create report bundle
+        run: |
+          mkdir -p out
+          echo report > out/coverage.txt
+      - name: Upload report bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: out/
